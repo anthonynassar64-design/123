@@ -23,10 +23,9 @@ app.add_middleware(GZipMiddleware, minimum_size=2048)
 app.include_router(api_router)
 
 
-@app.on_event("startup")
-def on_startup():
+def _bootstrap():
+    """Create tables (and demo-seed if empty). Idempotent and safe to call twice."""
     init_db()
-    # auto-seed demo data only if the database has no formulas yet
     with Session(engine) as session:
         has_data = session.exec(select(Formula)).first() is not None
     if not has_data:
@@ -34,7 +33,25 @@ def on_startup():
             from app.seed import seed
             seed(reset=False)
         except Exception as exc:  # noqa: BLE001
-            print(f"[startup] demo seed skipped: {exc}")
+            print(f"[bootstrap] demo seed skipped: {exc}")
+
+
+# Run once at import time. Some serverless platforms (e.g. Vercel) do not fire ASGI
+# lifespan/startup events, which would leave the database without tables and 500 on
+# the first request. Doing it here guarantees the schema exists regardless.
+try:
+    _bootstrap()
+except Exception as exc:  # noqa: BLE001
+    print(f"[bootstrap] init failed: {exc}")
+
+
+@app.on_event("startup")
+def on_startup():
+    # Also run on normal ASGI startup (local uvicorn, most hosts). Idempotent.
+    try:
+        _bootstrap()
+    except Exception as exc:  # noqa: BLE001
+        print(f"[startup] init failed: {exc}")
 
 
 @app.get("/healthz")

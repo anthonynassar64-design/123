@@ -1,0 +1,31 @@
+# Render deployment blueprint for FormulaBase.
+# Render reads this automatically when you create a "Blueprint" from your repo.
+#
+# This default runs on the FREE tier. On free, the database resets when the service
+# redeploys or wakes from sleep, so you re-import your CSV after a restart.
+#
+# To make your library and formulas PERSIST (and remove the 30-50s cold start),
+# upgrade this service to a paid plan and attach a disk: change `plan: free` to
+# `plan: starter`, then UNCOMMENT the `envVars` and `disk` blocks at the bottom.
+
+services:
+  - type: web
+    name: formulabase
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    autoDeploy: true
+
+    # --- For persistent storage (paid plan only) -------------------------------
+    # Set plan above to `starter`, then uncomment these two blocks:
+    #
+    # envVars:
+    #   - key: FORMULABASE_DATA_DIR
+    #     value: /var/data
+    #
+    # disk:
+    #   name: formulabase-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # ---------------------------------------------------------------------------

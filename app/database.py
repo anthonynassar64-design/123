@@ -6,10 +6,32 @@ skin types, etc.) are stored as JSON arrays for MVP simplicity, while the
 structural relationships (formula -> phase -> ingredient -> raw material,
 raw material -> supplier, active profile -> raw material) use real foreign keys.
 """
+import os
 from pathlib import Path
 from sqlmodel import SQLModel, create_engine, Session
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+# Where the SQLite database lives.
+#   - Local: the bundled ./data folder.
+#   - Render (or any host with a disk): set FORMULABASE_DATA_DIR to the disk mount
+#     (e.g. /var/data) so the database persists across restarts and redeploys.
+#   - Vercel / AWS Lambda: the project filesystem is read-only and only /tmp is
+#     writable, so we fall back there automatically. NOTE: /tmp is per-instance and
+#     wiped on cold starts, so data does NOT persist between sessions on Vercel —
+#     it's fine for a demo, but use Render with a disk for a real, persistent app.
+def _resolve_data_dir() -> Path:
+    explicit = os.environ.get("FORMULABASE_DATA_DIR")
+    if explicit:
+        return Path(explicit)
+    if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
+        return Path("/tmp/formulabase")
+    return Path(__file__).resolve().parent.parent / "data"
+
+DATA_DIR = _resolve_data_dir()
+try:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+except OSError:
+    # last-ditch: read-only filesystem with no writable fallback
+    pass
 DB_PATH = DATA_DIR / "formulabase.db"
 
 # check_same_thread=False so the dev server's threads can share the connection.
@@ -25,12 +47,17 @@ from sqlalchemy import event  # noqa: E402
 
 @event.listens_for(engine, "connect")
 def _sqlite_pragmas(dbapi_conn, _):
-    cur = dbapi_conn.cursor()
-    cur.execute("PRAGMA journal_mode=WAL")
-    cur.execute("PRAGMA synchronous=NORMAL")
-    cur.execute("PRAGMA temp_store=MEMORY")
-    cur.execute("PRAGMA cache_size=-20000")  # ~20 MB page cache
-    cur.close()
+    try:
+        cur = dbapi_conn.cursor()
+        cur.execute("PRAGMA journal_mode=WAL")
+        cur.execute("PRAGMA synchronous=NORMAL")
+        cur.execute("PRAGMA temp_store=MEMORY")
+        cur.execute("PRAGMA cache_size=-20000")  # ~20 MB page cache
+        cur.close()
+    except Exception:
+        # Some hosted/networked filesystems reject WAL; the app still works in the
+        # default rollback-journal mode, just a little slower.
+        pass
 
 
 def init_db() -> None:
