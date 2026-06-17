@@ -1,0 +1,13 @@
+name,aliases,website,country,contact_name,contact_email,contact_phone,rating,notes
+Seppic,Seppic SA,https://www.seppic.com,France,Sales Desk,sales@seppic.example,+33000000000,5,Glucoside emulsifier specialist
+Croda,Croda International,https://www.croda.com,UK,Account Team,team@croda.example,+44000000000,5,Broad emollient and emulsifier range
+Lonza,Lonza Group,https://www.lonza.com,Switzerland,Care Sales,care@lonza.example,+41000000000,5,Preservatives and actives
+Evonik,Evonik Industries,https://www.evonik.com,Germany,Care Solutions,care@evonik.example,+49000000000,5,HA and ceramides
+DSM,DSM-Firmenich,https://www.dsm.com,Netherlands,Personal Care,pc@dsm.example,+31000000000,4,Panthenol and vitamins
+BASF,BASF SE,https://www.basf.com,Germany,Care Chemicals,care@basf.example,+49000000001,4,Surfactants
+Cargill,Cargill Beauty,https://www.cargill.com,USA,Beauty Team,beauty@cargill.example,+10000000000,4,Glycerin and naturals
+IOI,IOI Oleo,https://www.ioioleo.de,Germany,Oleo Sales,oleo@ioi.example,+49000000002,4,Esters and emollients
+Clariant,Clariant,https://www.clariant.com,Switzerland,Active Sales,active@clariant.example,+41000000001,4,Rheology modifiers
+Hallstar,Hallstar Beauty,https://www.hallstarbeauty.com,USA,Beauty Desk,beauty@hallstar.example,+10000000001,4,Olive-derived emulsifiers
+Lubrizol,Lubrizol,https://www.lubrizol.com,USA,Personal Care,pc@lubrizol.example,+10000000002,4,Carbomers
+Schulke,Schuelke,https://www.schuelke.com,Germany,Preservation,preserve@schulke.example,+49000000003,4,Phenoxyethanol blends

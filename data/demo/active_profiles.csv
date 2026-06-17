@@ -1,0 +1,7 @@
+trade_name,inci_name,active_category,cosmetic_claims,recommended_dose_min,recommended_dose_max,best_product_types,suitable_skin_types,ph_compat_min,ph_compat_max,heat_sensitive,usage_limitations,marketing_claim_examples,synergistic_inci,avoid_combining_inci,evaluation_notes
+Hyacare 50,Sodium Hyaluronate,Hydrating,hydrating;plumping,0.05,0.2,serum;emulsion;essence,all;dry,3,8,false,Hydrate powder before adding,Boosts skin hydration;Visibly plumps,Glycerin;Panthenol,,Reliable low molecular weight grade
+D-Panthenol,Panthenol,Hydrating,hydrating;soothing,0.5,5,emulsion;serum;toner,all;dry;sensitive,3,8,false,,Soothes and conditions,Sodium Hyaluronate;Glycerin,,Workhorse provitamin B5
+Niacinamide PC,Niacinamide,Brightening,brightening;sebum control;barrier support,2,5,emulsion;serum;gel cream,all;oily;combination,5,7,false,Above 5 percent may cause flushing in some,Improves radiance and evenness,Panthenol,Ascorbic Acid,Versatile vitamin B3 active
+Allantoin,Allantoin,Soothing,soothing,0.1,0.5,emulsion;cleanser;toner,all;sensitive,4,8,false,Limited solubility above 0.5 percent,Calms and comforts,Panthenol,,Inexpensive soothing additive
+Ceramide NP,Ceramide NP,Barrier repair,barrier repair;barrier support,0.01,0.5,emulsion;balm,dry;sensitive,,,true,Pre-melt with oil phase,Helps repair the skin barrier,Squalane;Cetearyl Alcohol,,Heat sensitive barrier lipid
+Betaine,Betaine,Hydrating,hydrating,0.5,5,emulsion;serum;toner,all;dry,,,false,,Natural moisturization,Glycerin;Sodium Hyaluronate,,Natural osmolyte humectant

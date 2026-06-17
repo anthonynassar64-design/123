@@ -1,0 +1,31 @@
+formula_code,version_label,phase_label,phase_name,phase_type,sort_order,heat_temp_c,mix_speed_rpm,mix_time_min,instructions
+EMU-OW-014,v3,A,Water phase,water,1,75,300,10,Disperse gums then add humectants and chelator
+EMU-OW-014,v3,B,Oil phase,oil,2,75,300,10,Melt emulsifier and emollients
+EMU-OW-014,v3,C,Cool-down,cooldown,3,38,150,5,Add actives and preservative below 40C then adjust pH
+EMU-OW-007,v5,A,Water phase,water,1,75,300,10,Disperse gums then add humectants and chelator
+EMU-OW-007,v5,B,Oil phase,oil,2,75,300,10,Melt emulsifier and emollients
+EMU-OW-007,v5,C,Cool-down,cooldown,3,38,150,5,Add actives and preservative below 40C then adjust pH
+EMU-OW-021,v2,A,Water phase,water,1,75,300,10,Disperse gums then add humectants and chelator
+EMU-OW-021,v2,B,Oil phase,oil,2,75,300,10,Melt emulsifier and emollients
+EMU-OW-021,v2,C,Cool-down,cooldown,3,38,150,5,Add actives and preservative below 40C then adjust pH
+EMU-OW-031,v2,A,Water phase,water,1,75,300,10,Disperse gums then add humectants and chelator
+EMU-OW-031,v2,B,Oil phase,oil,2,75,300,10,Melt emulsifier and emollients
+EMU-OW-031,v2,C,Cool-down,cooldown,3,38,150,5,Add actives and preservative below 40C then adjust pH
+EMU-OW-040,v2,A,Water phase,water,1,75,300,10,Disperse gums then add humectants and chelator
+EMU-OW-040,v2,B,Oil phase,oil,2,75,300,10,Melt emulsifier and emollients
+EMU-OW-040,v2,C,Cool-down,cooldown,3,38,150,5,Add actives and preservative below 40C then adjust pH
+CND-RP-006,v3,A,Water phase,water,1,75,300,10,Disperse gums then add humectants and chelator
+CND-RP-006,v3,B,Oil phase,oil,2,75,300,10,Melt emulsifier and emollients
+CND-RP-006,v3,C,Cool-down,cooldown,3,38,150,5,Add actives and preservative below 40C then adjust pH
+SER-AQ-003,v4,A,Water phase,water,1,25,300,10,Disperse thickener then add humectants
+SER-AQ-003,v4,C,Cool-down,cooldown,3,25,150,5,Add actives and preservative then adjust pH
+TON-HY-008,v2,A,Water phase,water,1,25,300,10,Disperse thickener then add humectants
+TON-HY-008,v2,C,Cool-down,cooldown,3,25,150,5,Add actives and preservative then adjust pH
+GEL-CR-012,v3,A,Water gel phase,water,1,25,400,10,Disperse cold-process gel then add humectants
+GEL-CR-012,v3,B,Oil phase,oil,2,25,300,5,Add emollient and antioxidant
+GEL-CR-012,v3,C,Cool-down,cooldown,3,25,150,5,Add actives and preservative
+CLN-SF-009,v3,A,Surfactant phase,water,1,25,250,15,Combine water and surfactants then thicken
+CLN-SF-009,v3,C,Cool-down,cooldown,3,25,150,5,Add actives and preservative then adjust pH
+SHP-DM-002,v4,A,Surfactant phase,water,1,25,250,15,Combine water and surfactants then thicken
+SHP-DM-002,v4,C,Cool-down,cooldown,3,25,150,5,Add actives and preservative then adjust pH
+BLM-AN-005,v2,B,Oil phase,oil,1,75,200,10,Melt butters and waxes then add actives then pour

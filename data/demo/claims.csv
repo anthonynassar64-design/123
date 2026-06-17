@@ -1,0 +1,17 @@
+name,description,claim_type,requires_substantiation
+hydrating,Increases or maintains skin hydration,performance,true
+moisturizing,Provides moisturization,performance,true
+brightening,Improves radiance and evenness,performance,true
+soothing,Calms and reduces visible redness,performance,true
+anti-aging,Targets visible signs of aging,performance,true
+barrier support,Supports the skin barrier,performance,true
+barrier repair,Helps repair the skin barrier,performance,true
+sebum control,Reduces excess surface oil,performance,true
+mattifying,Reduces visible shine,performance,true
+plumping,Visibly plumps skin,performance,true
+nourishing,Nourishes the skin,performance,false
+protecting,Helps protect the skin,performance,false
+cleansing,Cleanses skin or hair,performance,false
+repairing,Helps repair hair fiber,performance,true
+detangling,Improves combability,performance,false
+color protection,Helps preserve color-treated hair,performance,true

@@ -1,0 +1,4 @@
+inci_a,inci_b,severity,reason,citation
+Ascorbic Acid,Niacinamide,warning,Possible interaction at certain pH and temperature; assess stability,
+Carbomer,Sodium Chloride,warning,Electrolytes can collapse carbomer viscosity,
+Sodium Hyaluronate,Sodium Chloride,info,High electrolyte load can reduce HA hydration performance,

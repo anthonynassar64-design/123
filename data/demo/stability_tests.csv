@@ -1,0 +1,4 @@
+formula_code,version_label,protocol,conditions,start_date,end_date,result,observations,performed_by_email
+EMU-OW-014,v3,3-month standard,40C/75RH and 4C and cycling,2025-09-01,2025-12-01,pass,No separation or color shift,lab@example.com
+EMU-OW-007,v5,3-month standard,40C/75RH and 4C and cycling,2025-06-01,2025-09-01,pass,Stable across conditions,lab@example.com
+SER-AQ-003,v4,3-month standard,40C and 4C,2025-08-01,2025-11-01,pass,Clear and stable,lab@example.com

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FormulaBase — Formulation Knowledge Base</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=3" />
+</head>
+<body>
+  <div id="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">F<span>b</span></div>
+        <div class="brand-text">
+          <div class="brand-name">FormulaBase</div>
+          <div class="brand-sub">Formulation knowledge base</div>
+        </div>
+      </div>
+      <nav class="nav" id="nav">
+        <a href="#/dashboard" data-view="dashboard"><span class="nav-ic">◧</span> Dashboard</a>
+        <a href="#/formulas" data-view="formulas"><span class="nav-ic">▤</span> Formulas</a>
+        <a href="#/finder" data-view="finder"><span class="nav-ic">◎</span> Guided Finder</a>
+        <a href="#/materials" data-view="materials"><span class="nav-ic">◇</span> Raw Materials</a>
+        <a href="#/projects" data-view="projects"><span class="nav-ic">◆</span> Projects <em id="projects-count"></em></a>
+        <a href="#/stability" data-view="stability"><span class="nav-ic">⚗</span> Stability</a>
+        <a href="#/regulatory" data-view="regulatory"><span class="nav-ic">⚖</span> Regulatory</a>
+        <a href="#/compare" data-view="compare"><span class="nav-ic">▦</span> Compare <em id="compare-count"></em></a>
+        <a href="#/import" data-view="import"><span class="nav-ic">⇪</span> Import Data</a>
+      </nav>
+      <div class="sidebar-foot">
+        <p>Retrieves and ranks <strong>existing</strong> formulas. It never invents. An internal aid — not a substitute for a qualified formulator, regulatory review, or testing.</p>
+        <p class="build-tag">build v3 · fast</p>
+      </div>
+    </aside>
+    <main class="main" id="main"><div class="loading">Loading…</div></main>
+  </div>
+  <script src="/app.js?v=3"></script>
+</body>
+</html>

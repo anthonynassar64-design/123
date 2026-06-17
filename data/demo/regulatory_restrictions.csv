@@ -1,0 +1,4 @@
+inci_name,ingredient_category,region,restriction_type,max_use_level_pct,applies_to,citation,notes
+Phenoxyethanol,Preservative,EU,max_use_level,1.0,leave-on;rinse-off,EU 1223/2009 Annex V,Maximum 1.0 percent
+Salicylic Acid,Active,EU,condition_of_use,2.0,rinse-off,EU 1223/2009,Restrictions and warnings apply
+Benzyl Alcohol,Preservative,EU,max_use_level,1.0,leave-on;rinse-off,EU 1223/2009 Annex V,Maximum 1.0 percent as preservative
