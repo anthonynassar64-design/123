@@ -19,7 +19,11 @@ from app.categories import get_category, category_intent
 from app.chemistry import (
     compute_ph_window, incompatibility_warnings,
     is_electrolyte_source, is_electrolyte_sensitive_thickener,
-    ACTIVE_PH_WINDOWS,
+    ACTIVE_PH_WINDOWS, synergy_notes,
+)
+from app.knowledge import (
+    required_hlb_of, required_hlb_of_oil_phase, pick_emulsifier_system,
+    pick_emollient_cascade, build_preservation, is_polar_emollient, classify_preservative,
 )
 
 # claim -> ingredient-selection hints (INCI/category/function keywords)
@@ -679,6 +683,22 @@ def propose(session: Session, brief: dict) -> dict:
                                          "vp/hexadecene", "trimethylsiloxysilicate", "polyester-"]},
                       "pct": (1, 3), "count": (0, 1), "note": "improves water resistance and film uniformity (helps real-world SPF)"})
 
+    # Roles handled by the dedicated formulation-intelligence builders below
+    # (HLB-matched emulsifier system, emollient spreading cascade, broad-spectrum
+    # preservation). Remove them from the generic keyword walk so we don't pick twice.
+    smart_emulsion = system in ("OW", "WO", "gel_cream")
+    do_cascade = smart_emulsion
+    do_hlb = system in ("OW", "WO")
+    do_preservation = tpl["balance"] == "qs_water"
+    strip_roles = set()
+    if do_cascade:
+        strip_roles |= {"Emollient"}
+    if do_hlb:
+        strip_roles |= {"Primary emulsifier", "Co-emulsifier / consistency", "W/O emulsifier"}
+    if do_preservation:
+        strip_roles |= {"Preservative"}
+    slots = [s for s in slots if s["role"] not in strip_roles]
+
     # 3) walk slots
     for slot in slots:
         if slot.get("qs"):
@@ -761,6 +781,125 @@ def propose(session: Session, brief: dict) -> dict:
             add(it, it["phase"])
         warnings.extend(sun["warnings"])
         warnings.append("SPF figures here are in-silico estimates only. Use the BASF Sunscreen Simulator for a spectral estimate; claims require ISO 24444 (in-vivo) / ISO 24443 (in-vitro) and market-specific approval checks.")
+
+    # 4b) FORMULATION INTELLIGENCE — emollient cascade, HLB-matched emulsifier
+    #     system, and broad-spectrum preservation, built with full knowledge of
+    #     what is already in the formula.
+    score_fn = lambda v: _score(v, brief)
+    used_in_phase = lambda inci: any(_norm(i["inci"]) == _norm(inci) for items in phases.values() for i in items)
+
+    # oil already placed (butters/waxes from the walk + oil-soluble UV filters)
+    def _oil_pairs_now():
+        pairs = []
+        for items in phases.values():
+            for i in items:
+                if i.get("raw_material_id") and i["role"] in ("Butter", "Consistency wax", "Wax", "Emollient", "Emollient oils"):
+                    pairs.append((i["inci"], i["percent"]))
+        return pairs
+    filter_oil = 0.0
+    if sun_meta:
+        for it in sun_meta["items"]:
+            if it.get("phase") == "B":  # oil-soluble filters sit in the oil phase
+                filter_oil += it.get("percent", 0) or 0
+    oil_placed = sum(p for _, p in _oil_pairs_now()) + filter_oil
+
+    need_solvent = bool(is_sun) or any(
+        any(k in _norm(i["inci"]) for k in ("retin", "bakuchiol", "tocopher", "ubiquinone", "coq10"))
+        for items in phases.values() for i in items if i.get("is_active"))
+
+    if do_cascade:
+        base = {"OW": 14, "WO": 22, "gel_cream": 6}.get(system, 12)
+        texture = (str(brief.get("texture") or "") + " " + str(brief.get("goal") or "")).lower()
+        if system == "OW":
+            if any(w in texture for w in ("light", "gel", "fluid", "oil-free", "oil free", "weightless", "watery")):
+                base = 9
+            elif any(w in texture for w in ("rich", "nourish", "balm", "heavy", "comfort", "dry skin", "barrier")):
+                base = 20
+        target_oil = max(2.0, base - oil_placed)
+        em_cands = [v for v in pool if v["id"] not in used
+            and not classify_preservative(v["inci"]) and "preservativ" not in _hay(v)
+            and "emulsif" not in _hay(v) and not v["active"]
+            and ("emollient" in _hay(v) or "oil" in _norm(v["inci"]) or
+                 any(k in _norm(v["inci"]) for k in ("triglyceride", "squalane", "carbonate", "alkyl benzoate",
+                      "caprylate", "myristate", "palmitate", "isononanoate", "ethylhexanoate", "jojoba",
+                      "dimethicone", "butter", "ester")))
+            and not is_electrolyte_sensitive_thickener(v["inci"], v["category"], v["electrolyte_sensitive"])]
+        em_picks, em_meta = pick_emollient_cascade(em_cands, target_oil, score_fn, need_solvent=need_solvent)
+        for p in em_picks:
+            v = p["v"]; used.add(v["id"]); oil_total += p["pct"]
+            add({"raw_material_id": v["id"], "trade": v["trade"], "inci": v["inci"],
+                 "function": (v["functions"][0] if v["functions"] else None), "role": "Emollient",
+                 "percent": p["pct"], "rationale": p["rationale"]}, "B")
+        warnings.extend(em_meta.get("warnings", []))
+
+    if do_hlb:
+        oil_pairs = _oil_pairs_now()
+        oil_load = sum(p for _, p in oil_pairs) + filter_oil
+        req_hlb = required_hlb_of_oil_phase(oil_pairs) if oil_pairs else None
+        if system == "WO":
+            req_hlb = 4.5  # W/O emulsification targets a low fixed HLB band
+        if req_hlb is not None and oil_load > 0:
+            wo_keys = ("pgpr", "polyricinoleate", "dipolyhydroxystearate", "sorbitan", "lecithin",
+                       "cetyl peg/ppg", "dimethicone", "polyglyceryl-3 diisostearate", "polyglyceryl-4 isostearate")
+            def _is_emuls(v):
+                h = _hay(v)
+                if "emulsif" in h:
+                    return True
+                n = _norm(v["inci"])
+                if system == "WO":
+                    return any(k in n for k in wo_keys)
+                return any(k in n for k in ("glucoside", "polysorbate", "-eth-", "eth-2", "peg-", "phosphate",
+                                            "glutamate", "stearate", "sucrose", "olivate", "polyglyceryl"))
+            emuls_cands = [v for v in pool if v["id"] not in used and _is_emuls(v)]
+            picks, hlb_meta = pick_emulsifier_system(emuls_cands, req_hlb, oil_load, score_fn,
+                                                     prefer_pair=(system == "OW"))
+            for p in picks:
+                v = p["v"]; used.add(v["id"])
+                add({"raw_material_id": v["id"], "trade": v["trade"], "inci": v["inci"],
+                     "function": "emulsifier", "role": p["role"], "percent": p["pct"],
+                     "rationale": p["rationale"]}, "B")
+            warnings.extend(hlb_meta.get("warnings", []))
+            warnings_note_hlb = hlb_meta.get("note")
+            # OW gets a fatty-alcohol consistency factor to build the lamellar network
+            if system == "OW":
+                fa = next((v for v in pool if v["id"] not in used
+                    and not any(q in _norm(v["inci"]) for q in ("monium", "quaternium", "behenamidopropyl"))
+                    and any(k in _norm(v["inci"]) for k in ("cetearyl alcohol", "cetyl alcohol", "stearyl alcohol", "behenyl alcohol"))), None)
+                if fa:
+                    used.add(fa["id"])
+                    fa_pct = round(max(1.5, min(3.0, 0.18 * oil_load)), 1)
+                    add({"raw_material_id": fa["id"], "trade": fa["trade"], "inci": fa["inci"],
+                         "function": "consistency", "role": "Co-emulsifier / consistency", "percent": fa_pct,
+                         "rationale": "Fatty alcohol — thickens the oil phase and builds the lamellar gel "
+                                      "network that gives the emulsion body and stability."}, "B")
+                else:
+                    warnings.append("No fatty alcohol (cetyl/cetearyl) available for the lamellar consistency "
+                                    "network — the emulsion may feel thin. Add one to the library.")
+        else:
+            warnings.append("Could not compute the oil-phase required HLB (no oil placed) — emulsifier left to the bench.")
+            warnings_note_hlb = None
+    else:
+        warnings_note_hlb = None
+
+    if do_preservation:
+        # provisional pH (from actives + product default) drives preservative choice
+        prelim_inci = [i["inci"] for items in phases.values() for i in items if i.get("inci")]
+        pv_kind = "sunscreen" if is_sun else tpl.get("kind", "leaveon")
+        _plo, _phi, _, _ = compute_ph_window(prelim_inci, pv_kind)
+        pres_cands = [v for v in pool if v["id"] not in used and (
+            "preservativ" in _hay(v) or classify_preservative(v["inci"]))]
+        prefer_nat = (brief.get("naturalness_min") or 0) >= 0.7 or any(
+            "natural" in str(x).lower() or "cosmos" in str(x).lower() for x in (brief.get("claims") or []))
+        pres_picks, pres_meta = build_preservation(pres_cands, _phi, score_fn, prefer_natural=prefer_nat)
+        for p in pres_picks:
+            v = p["v"]; used.add(v["id"])
+            add({"raw_material_id": v["id"], "trade": v["trade"], "inci": v["inci"],
+                 "function": "preservative", "role": p["role"], "percent": p["pct"],
+                 "rationale": p["rationale"]}, "C")
+        warnings.extend(pres_meta.get("warnings", []))
+        preservation_note = pres_meta.get("note")
+    else:
+        preservation_note = None
 
     if oil_total > 4 and not any(i["role"] == "Antioxidant" for items in phases.values() for i in items):
         warnings.append("Oil phase present but no antioxidant available — consider adding one (e.g. Tocopherol).")
@@ -845,6 +984,13 @@ def propose(session: Session, brief: dict) -> dict:
     )
     if ph_lo is not None:
         explanation += f" Computed compatible pH window: {ph_lo}–{ph_hi} (from the actives and preservative chosen)."
+    if warnings_note_hlb:
+        explanation += " " + warnings_note_hlb
+    if preservation_note:
+        explanation += " " + preservation_note
+    _syn = synergy_notes(inci_list)
+    if _syn:
+        explanation += " Synergies worth noting: " + "; ".join(_syn) + "."
     if sun_meta:
         e = sun_meta["estimate"]
         explanation += (f" UV-filter system ({sun_meta['market']} rules): {sun_meta['total']}% total filters covering "

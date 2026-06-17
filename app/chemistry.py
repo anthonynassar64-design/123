@@ -85,6 +85,34 @@ INCOMPATIBLE_PAIRS = [
     ("ascorbic acid", "niacinamide",
      "pure vitamin C needs pH ≤3.6 while niacinamide prefers ≥5 — use a vitamin C derivative instead",
      ["ethyl", "ascorbyl", "phosphate", "glucoside", "palmit"]),
+    ("copper tripeptide", "ascorbic", "copper peptides are oxidised/inactivated by direct vitamin C — separate them (e.g. AM/PM)", []),
+    ("copper tripeptide", "glycolic acid", "copper peptides are destabilised by strong acids — keep them apart", []),
+    ("copper tripeptide", "retin", "copper peptides and retinoids are usually separated to avoid mutual destabilisation", []),
+    ("benzoyl peroxide", "retin", "benzoyl peroxide oxidises retinol — do not combine in one product", []),
+    ("benzoyl peroxide", "ascorbic", "benzoyl peroxide oxidises vitamin C — keep them in separate products", []),
+    ("benzoyl peroxide", "tripeptide", "benzoyl peroxide oxidises peptides — do not combine", []),
+]
+
+# Positive pairings worth surfacing to the formulator.
+SYNERGIES = [
+    (["ascorbic"], ["tocopher"],
+     "Vitamin C + vitamin E regenerate each other — a classic antioxidant duo (add ferulic acid to stabilise it further)"),
+    (["ferulic"], ["ascorbic", "tocopher"],
+     "Ferulic acid stabilises a vitamin C/E system and broadens UV-induced free-radical protection"),
+    (["niacinamide"], ["zinc"],
+     "Niacinamide + zinc complement each other for oil control and blemish-prone skin"),
+    (["retin", "retinol", "retinal"], ["bakuchiol"],
+     "Retinol + bakuchiol can be paired so bakuchiol buffers some retinoid irritation"),
+    (["retin", "retinol", "retinal"], ["peptide"],
+     "Retinoid + peptides is a common anti-ageing pairing (introduce gradually for tolerance)"),
+    (["ceramide"], ["cholesterol"],
+     "Ceramides + cholesterol (+ a fatty acid) rebuild the barrier best near a 3:1:1 lipid ratio"),
+    (["hyaluron"], ["glycerin"],
+     "Hyaluronic acid + glycerin layer humectants of different sizes for multi-depth hydration"),
+    (["caffeine"], ["niacinamide"],
+     "Caffeine + niacinamide is a common pairing for puffiness and tone in eye/under-eye products"),
+    (["panthenol"], ["allantoin", "bisabolol", "centella"],
+     "Panthenol with allantoin/bisabolol/centella reinforces a soothing, barrier-supporting story"),
 ]
 
 
@@ -150,4 +178,14 @@ def incompatibility_warnings(inci_list: List[str]) -> List[str]:
     ani = next((orig for n, orig in norm if any(k in n for k in ANIONIC_KEYWORDS)), None)
     if cat and ani:
         out.append(f"{cat} (cationic) + {ani} (anionic) can complex/precipitate — keep charges consistent.")
+    return out
+
+
+def synergy_notes(inci_list: List[str]) -> List[str]:
+    """Positive pairings present in the formula (returned as plain guidance, not warnings)."""
+    norm = [_norm(x or "") for x in inci_list]
+    out: List[str] = []
+    for a_kws, b_kws, note in SYNERGIES:
+        if any(any(a in n for n in norm) for a in a_kws) and any(any(b in n for n in norm) for b in b_kws):
+            out.append(note)
     return out

@@ -973,6 +973,7 @@ def architect_build(body: ArchitectBuild, session: Session = Depends(get_session
     session.refresh(new)
 
     phase_meta = proposal.get("phase_meta") or {}
+    order = 0
     for ph in proposal["phases"]:
         label = ph["label"]
         meta = phase_meta.get(label) or {}
@@ -984,10 +985,12 @@ def architect_build(body: ArchitectBuild, session: Session = Depends(get_session
         session.commit()
         session.refresh(phase)
         for it in ph["items"]:
+            order += 1
             session.add(FormulaIngredient(
                 formula_id=new.id, phase_id=phase.id, raw_material_id=it.get("raw_material_id"),
                 raw_material_text=it.get("trade"), inci_name=it.get("inci"),
-                percent_w_w=it.get("percent") or 0.0, function=it.get("function"),
+                percent_w_w=it.get("percent") or 0.0,
+                function=it.get("role") or it.get("function"), addition_order=order,
                 is_active=bool(it.get("is_active") or it.get("role") == "Active"), notes=it.get("rationale")))
     session.commit()
 

@@ -13,6 +13,33 @@ import whenever you're ready.
 
 ---
 
+## Formulation intelligence (Design Architect)
+
+The Architect doesn't just fill roles by category — it reasons about the formula as a
+physical system. When it builds an emulsion it now:
+
+- **HLB-matches the emulsifier system to the oil phase.** It computes the weighted
+  *required HLB* of every oil/ester/butter placed, then blends a low- and high-HLB
+  emulsifier to hit that target, dosed at ~22% of the oil load, with a fatty-alcohol
+  consistency factor to build the lamellar gel network (O/W).
+- **Builds broad-spectrum, pH-aware preservation.** It selects a system covering
+  bacteria *and* mould/yeast, respects each preservative's pH ceiling (e.g. organic
+  acids only work below ~pH 5–5.5), and flags gaps — always pointing back to a
+  challenge test (ISO 11930).
+- **Designs an emollient cascade.** Emollients are spread across spreading-value
+  classes (light → cushiony → rich) for skin-feel, and a polar emollient is guaranteed
+  when actives or UV filters need solubilising.
+- **Notes active synergies and incompatibilities** (vitamin C + E + ferulic, niacinamide
+  + zinc, ceramide + cholesterol, copper peptides vs acids, benzoyl peroxide vs retinol…).
+
+All of this is surfaced in the "How this was generated" explanation. It is a bench
+**starting point**, not a finished or safety-cleared formula — review every level and
+run stability, compatibility, and regulatory checks. The depth of the match scales with
+how richly your raw-material library is described (HLB is derived from INCI; supplier
+values always win).
+
+---
+
 ## Requirements
 
 - **Python 3.10+**
